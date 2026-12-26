@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tsundoku 積読</title>
-<meta name="claude:search" content="A reading challenge and virtual book collection for two readers, set in blue serif on white. One page with a pile of books for each reader and a ruled list you can filter by reader; tap a book for notes and links to get it. A short bio introduces one of the readers, and visitors can email a book suggestion. Also called a TBR pile or home library.">
+<meta name="description" content="A reading challenge and virtual book collection...">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--blue:#2f72ee;--bg:#fff}
@@ -117,12 +117,8 @@ dialog .links a{text-decoration:underline;text-underline-offset:4px}
 </dialog>
 
 <script>
-// ===== EDIT HERE =====
 const READERS = { kylee: "Kylee", mom: "Kyoko" };
 
-// status: "piled", "reading" or "read"
-// thoughts: what you think of it, in quotes
-// link: optional, a specific page to get it (otherwise a Bookshop search is used)
 const BOOKS = [
   { title: "The Contrarian", author: "Max Chafkin", reader: "kylee", status: "piled", thoughts: "" },
   { title: "Livewired", author: "David Eagleman", reader: "kylee", status: "piled", thoughts: "" },
@@ -158,7 +154,6 @@ const BOOKS = [
   { title: "Animal Farm", author: "George Orwell", reader: "kylee", status: "read", thoughts: "" },
   { title: "To Kill a Mockingbird", author: "Harper Lee", reader: "kylee", status: "read", thoughts: "" },
   { title: "The Catcher in the Rye", author: "J. D. Salinger", reader: "kylee", status: "read", thoughts: "" },
-  // { title: "", author: "", reader: "mom", status: "read", thoughts: "", link: "" },
   { title: "人間失格", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
   { title: "惜別", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
   { title: "ヴィヨンの妻", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
@@ -189,7 +184,6 @@ const BOOKS = [
   { title: "まじめ半分", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
   { title: "迷い道", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
 ];
-// =====================
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -261,7 +255,7 @@ toggles($("filters"), [["all", "All"], ...Object.entries(READERS)], list);
 for (const [key, name] of Object.entries(READERS)) {
   const col = el("div"), pile = el("div", "pile");
   const books = BOOKS.filter(b => b.reader === key);
-  let prevW = null, prevLabel = "";
+  let prevW = null;
   books.forEach((b, i) => {
     const label = EN_TITLES[b.title] || b.title;
     const spine = tag(el("button", "spine", label), label);
@@ -284,7 +278,7 @@ for (const [key, name] of Object.entries(READERS)) {
       if (t > cap || t < 48) t = up ? prevW - 16 : prevW + 16;
       w = Math.max(48, Math.min(cap, t));
     }
-    prevW = w; prevLabel = label;
+    prevW = w;
     spine.style.width = w + "%";
     pile.append(spine);
   });
