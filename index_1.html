@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsundoku 積読</title>
+<meta name="claude:search" content="A reading challenge and virtual book collection for two readers, set in blue serif on white. One page with a pile of books for each reader and a ruled list you can filter by reader; tap a book for notes and links to get it. A short bio introduces one of the readers, and visitors can email a book suggestion. Also called a TBR pile or home library.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#2f72ee;--bg:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--blue);font:1.05rem/1.55 "Libre Baskerville",Baskerville,Georgia,serif}
+a,button{color:inherit;font:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+main{padding:0 .75rem 4rem}
+</style>
+</head>
+<body>
+<main>
+<div id="library">
+
+<style>
+#home{display:flex;flex-direction:column;align-items:center;gap:3rem;padding:4rem 0}
+h1{font-weight:400;font-size:clamp(3.5rem,13vw,7rem);line-height:.95;letter-spacing:-.03em}
+h1 span{display:block}
+h1 span:nth-child(1){transform:translateX(-.15em) rotate(-3deg)}
+h1 span:nth-child(2){transform:translateX(.45em) rotate(2deg)}
+h1 span:nth-child(3){transform:translateX(.05em) rotate(-1deg)}
+#home p{max-width:52rem;font-size:1.2rem;text-align:center;text-wrap:balance}
+</style>
+<section id="home">
+<h1 aria-label="Tsundoku"><span>tsun</span><span>do</span><span>ku</span></h1>
+<p><em>Tsundoku</em> (<span lang="ja">積読</span>) is the art of collecting books and letting them pile up in your home. This is a reading challenge and virtual collection of books for Kyoko and me.</p>
+</section>
+
+<style>
+.piles{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:end;max-width:44rem;margin:0 auto 5rem}
+.pile{container-type:inline-size;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:11rem;border-bottom:1.5px solid var(--blue)}
+.spine{border:1.5px solid var(--blue);margin-bottom:-1.5px;padding:.35rem .75rem;text-align:center;font-style:italic}
+.who{text-align:center;margin-top:.5rem}
+.empty{padding:1rem;text-align:center}
+@media (max-width:480px){.piles{gap:1rem}.spine{font-size:.85rem;padding:.35rem}}
+</style>
+<div class="piles" id="piles"></div>
+
+<style>
+#about{max-width:64rem;margin:0 auto 5rem;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:2.5rem;align-items:start}
+#about h2{grid-column:1/-1;font-weight:400;font-size:1.6rem;margin-bottom:-1.25rem}
+#about p{font-size:1.2rem;text-align:justify;hyphens:auto}
+#about img{display:block;width:100%;height:auto;margin-top:.4rem}
+@media (max-width:700px){#about{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="about">
+<h2>About Kyoko</h2>
+<p>Kyoko Hamamoto is an author and journalist originally from Chigasaki, Japan. She moved to Hawaiʻi at 19 and spent 16 years at <em>The Hawaii Hochi</em> as a columnist, editor and reporter. She has also written and translated for <em>Hana Hou!</em> magazine, which you may have seen if you’ve ever taken a Hawaiian Airlines flight. In her free time, she writes haiku and tanka and is a member of the Hawaii Tanka Club.</p>
+<img src="press-card.jpg" alt="Kyoko Hamamoto’s Hawaii Hochi press card, listing her as staff writer and reporter">
+</section>
+
+<style>
+.filters{display:flex;gap:1.5rem;padding:.6rem 0 2rem;font-size:.9rem}
+.filters button{opacity:.4}
+.filters button[aria-pressed=true]{opacity:1}
+.row{display:grid;grid-template-columns:7rem 1fr 14rem;gap:1rem;padding:.3rem 0;border-bottom:1.5px solid var(--blue)}
+#none{padding:.3rem 0;border-bottom:1.5px solid var(--blue)}
+@media (max-width:640px){.row{grid-template-columns:1fr auto;gap:0 1rem}.row>span:nth-child(2){grid-column:1/-1;grid-row:1}}
+</style>
+<section id="books" aria-label="All books">
+<div class="filters" id="filters"></div>
+<div id="list"></div>
+<p id="none">Waiting for the first book.</p>
+</section>
+
+</div>
+
+
+<style>
+#suggest{max-width:34rem;margin:6rem auto 0;text-align:center}
+#suggest h2{font-weight:400;font-size:1.6rem;margin-bottom:1.5rem}
+#suggest input{display:block;width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1.5px solid var(--blue);border-radius:0;padding:.5rem 0;margin-bottom:.75rem}
+#suggest ::placeholder{color:var(--blue);opacity:.5}
+#suggest small{display:block;margin-top:.5rem;font-size:.85rem}
+</style>
+<section id="suggest">
+<h2>Suggest a book</h2>
+<input id="s-title" enterkeyhint="send" placeholder="Title" aria-label="Title">
+<input id="s-author" enterkeyhint="send" placeholder="Author" aria-label="Author">
+<small>Press Enter to email it, or write to kylee.hamamoto@yale.edu.</small>
+</section>
+</main>
+<style>
+:lang(ja){font-family:"Libre Baskerville","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-style:normal!important}
+</style>
+
+<style>
+button.spine{color:inherit;background:var(--bg);font:italic 1em/1.55 "Libre Baskerville",Baskerville,Georgia,serif;cursor:pointer}
+button.spine{transition:transform .15s}
+button.spine:hover{transform:translateX(.5rem)}
+button.row{width:100%;text-align:left;border-bottom:1.5px solid var(--blue)}
+button.row:hover{background:#eef4fe}
+dialog{margin:auto;width:min(34rem,calc(100% - 2rem));max-height:85vh;padding:1.25rem;border:1.5px solid var(--blue);background:var(--bg);color:var(--blue)}
+dialog::backdrop{background:rgba(255,255,255,.85)}
+dialog h2{font-weight:400;font-style:italic;font-size:1.6rem;line-height:1.3}
+dialog .meta{padding-bottom:.75rem;border-bottom:1.5px solid var(--blue)}
+dialog .thoughts{margin:1rem 0 1.5rem;white-space:pre-line}
+dialog .links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+dialog .links a{text-decoration:underline;text-underline-offset:4px}
+#close{float:right;margin-left:1rem}
+</style>
+<dialog id="book" aria-labelledby="b-title">
+<button id="close">Close</button>
+<h2 id="b-title"></h2>
+<p class="meta" id="b-meta"></p>
+<p class="thoughts" id="b-thoughts"></p>
+<p class="links"><a id="b-get" target="_blank" rel="noopener"></a><a id="b-en" target="_blank" rel="noopener" hidden></a><a id="b-library" target="_blank" rel="noopener">Find in a library</a></p>
+</dialog>
+
+<script>
+// ===== EDIT HERE =====
+const READERS = { kylee: "Kylee", mom: "Kyoko" };
+
+// status: "piled", "reading" or "read"
+// thoughts: what you think of it, in quotes
+// link: optional, a specific page to get it (otherwise a Bookshop search is used)
+const BOOKS = [
+  { title: "The Contrarian", author: "Max Chafkin", reader: "kylee", status: "piled", thoughts: "" },
+  { title: "Livewired", author: "David Eagleman", reader: "kylee", status: "piled", thoughts: "" },
+  { title: "The Death of Ivan Ilyich", author: "Leo Tolstoy", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Descartes’ Error", author: "Antonio Damasio", reader: "kylee", status: "read", thoughts: "Emotion is what gives our reasoning its weight, and the old ideal of a purely rational mind therefore describes a kind of impairment. Learning to trust what we feel may be just as essential to good judgment as learning to think carefully." },
+  { title: "Meditations", author: "Marcus Aurelius", reader: "kylee", status: "read", thoughts: "I finally took the time to read this, and I could write so much more about it. Even the most powerful man in the Roman world returns again and again to the same reminders about patience, duty, and self-control. Character is something we practice daily and imperfectly, and that work matters most when no one is there to see it." },
+  { title: "Galápagos", author: "Kurt Vonnegut", reader: "kylee", status: "read", thoughts: "Humanity evolves into small-brained, seal-like creatures far happier than their ancestors. Vonnegut uses this premise to question whether our celebrated intelligence ever made us any better at living well." },
+  { title: "Talk", author: "Alison Wood Brooks", reader: "kylee", status: "read", thoughts: "Conversation is a skill we can learn, and small habits can make others feel far more understood and connected. Being a good conversationalist depends on sustaining genuine curiosity about others, which also frees us to show up more fully as ourselves." },
+  { title: "The Bell Jar", author: "Sylvia Plath", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Dear America: Notes of an Undocumented Citizen", author: "Jose Antonio Vargas", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Yellow Wallpaper", author: "Charlotte Perkins Gilman", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Zero to One", author: "Peter Thiel", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Norwegian Wood", author: "Haruki Murakami", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Beloved", author: "Toni Morrison", reader: "kylee", status: "read", thoughts: "" },
+  { title: "East of Eden", author: "John Steinbeck", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Remains of the Day", author: "Kazuo Ishiguro", reader: "kylee", status: "read", thoughts: "" },
+  { title: "In Cold Blood", author: "Truman Capote", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Never Split the Difference", author: "Chris Voss", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Flowers for Algernon", author: "Daniel Keyes", reader: "kylee", status: "read", thoughts: "" },
+  { title: "As I Lay Dying", author: "William Faulkner", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Maid", author: "Stephanie Land", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Cannery Row", author: "John Steinbeck", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Grapes of Wrath", author: "John Steinbeck", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Atomic Habits", author: "James Clear", reader: "kylee", status: "read", thoughts: "" },
+  { title: "I Who Have Never Known Men", author: "Jacqueline Harpman", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Frames of Mind", author: "Howard Gardner", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Great Gatsby", author: "F. Scott Fitzgerald", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Frankenstein", author: "Mary Shelley", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Handmaid’s Tale", author: "Margaret Atwood", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Turn of the Screw", author: "Henry James", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Diving Pool", author: "Yoko Ogawa", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Good Earth", author: "Pearl S. Buck", reader: "kylee", status: "read", thoughts: "" },
+  { title: "Animal Farm", author: "George Orwell", reader: "kylee", status: "read", thoughts: "" },
+  { title: "To Kill a Mockingbird", author: "Harper Lee", reader: "kylee", status: "read", thoughts: "" },
+  { title: "The Catcher in the Rye", author: "J. D. Salinger", reader: "kylee", status: "read", thoughts: "" },
+  // { title: "", author: "", reader: "mom", status: "read", thoughts: "", link: "" },
+  { title: "人間失格", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "惜別", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "ヴィヨンの妻", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "晩年", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "走れメロス", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "パンドラの匣", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "二十世紀騎手", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "ろまん灯籠", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "グッド・バイ", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "もの思う葦", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "津軽", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "女生徒", author: "太宰治", reader: "mom", status: "read", thoughts: "" },
+  { title: "真実一路", author: "山本有三", reader: "mom", status: "read", thoughts: "" },
+  { title: "路傍の石", author: "山本有三", reader: "mom", status: "read", thoughts: "" },
+  { title: "女の一生", author: "山本有三", reader: "mom", status: "read", thoughts: "" },
+  { title: "太郎物語（高校編）", author: "曾野綾子", reader: "mom", status: "read", thoughts: "" },
+  { title: "太郎物語（大学編）", author: "曾野綾子", reader: "mom", status: "read", thoughts: "" },
+  { title: "坊ちゃん", author: "夏目漱石", reader: "mom", status: "read", thoughts: "" },
+  { title: "こころ", author: "夏目漱石", reader: "mom", status: "read", thoughts: "" },
+  { title: "友情", author: "武者小路実篤", reader: "mom", status: "read", thoughts: "" },
+  { title: "幸福な家族", author: "武者小路実篤", reader: "mom", status: "read", thoughts: "" },
+  { title: "金閣寺", author: "三島由紀夫", reader: "mom", status: "read", thoughts: "" },
+  { title: "芋粥", author: "芥川龍之介", reader: "mom", status: "read", thoughts: "" },
+  { title: "ナポレオン狂", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
+  { title: "食べられた男", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
+  { title: "真夜中の料理人", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
+  { title: "危険信号", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
+  { title: "まじめ半分", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
+  { title: "迷い道", author: "阿刀田高", reader: "mom", status: "read", thoughts: "" },
+];
+// =====================
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const isJa = text => /[\u3040-\u30ff\u4e00-\u9fff]/.test(text);
+const tag = (node, text) => { node.lang = isJa(text) ? "ja" : "en"; return node; };
+// [background, text] pairs taken from the three palette photos, interleaved so neighbors differ
+const PALETTE = [
+  ["#BAC9E2","#641526"],["#818546","#FBF0DC"],["#AACC96","#25533F"],
+  ["#E09A5E","#C8E2C5"],["#F5B1B8","#884529"],["#25533F","#AACC96"],
+  ["#DEBEE5","#D56168"],["#884529","#E68A58"],["#F4BEAE","#876029"],
+  ["#D56168","#C8E2C5"],["#FFE4D2","#E68A58"],["#52A5CE","#EFCE7B"],
+  ["#683E3F","#D8D950"],["#4482A3","#9BC0CC"],["#FF7BAC","#6D1F42"],
+  ["#E9B94F","#974419"],["#9BC0CC","#4482A3"],["#876029","#F4BEAE"],
+  ["#D8D950","#641526"],["#C3A05B","#884529"],["#6D1F42","#D3B6D3"],
+  ["#C8E2C5","#B388A2"],["#E68A58","#FBF0DC"],["#D3B6D3","#6D1F42"],
+  ["#641526","#BAC9E2"],["#99B7A4","#FBF0DC"],["#EFCE7B","#EF6F3C"],
+  ["#974419","#DEBEE5"],["#B8CEE8","#25533F"],["#EF6F3C","#EFCE7B"],
+  ["#8C9A9A","#BAC9E2"],["#B388A2","#D8D950"],["#AFAB23","#6D1F42"]
+];
+// English titles and romanized authors for the Japanese books (some titles are literal translations)
+const EN_TITLES = {"人間失格": "No Longer Human", "惜別": "Regretful Parting", "ヴィヨンの妻": "Villon’s Wife", "晩年": "Late Years", "走れメロス": "Run, Melos!", "パンドラの匣": "Pandora’s Box", "二十世紀騎手": "Standard-Bearer of the Twentieth Century", "ろまん灯籠": "Romantic Lantern", "グッド・バイ": "Good-bye", "もの思う葦": "The Thinking Reed", "津軽": "Tsugaru", "女生徒": "The Schoolgirl", "真実一路": "The Path of Truth", "路傍の石": "The Stone by the Roadside", "女の一生": "A Woman’s Life", "太郎物語（高校編）": "Taro’s Story (High School Years)", "太郎物語（大学編）": "Taro’s Story (University Years)", "坊ちゃん": "Botchan", "こころ": "Kokoro", "友情": "Friendship", "幸福な家族": "A Happy Family", "金閣寺": "The Temple of the Golden Pavilion", "芋粥": "Yam Gruel", "ナポレオン狂": "Napoleon Mania", "食べられた男": "The Man Who Was Eaten", "真夜中の料理人": "The Midnight Cook", "危険信号": "Danger Signal", "まじめ半分": "Half Serious", "迷い道": "The Lost Road"};
+const EN_AUTHORS = {"太宰治": "Osamu Dazai", "山本有三": "Yūzō Yamamoto", "曾野綾子": "Ayako Sono", "夏目漱石": "Sōseki Natsume", "武者小路実篤": "Saneatsu Mushanokōji", "三島由紀夫": "Yukio Mishima", "芥川龍之介": "Ryūnosuke Akutagawa", "阿刀田高": "Takashi Atōda"};
+const STATUS = { piled: "Piled", reading: "Reading", read: "Read" };
+
+function toggles(box, entries, pick) {
+  for (const [key, name] of entries) {
+    const b = el("button", "", name);
+    b.onclick = () => {
+      [...box.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+      pick(key);
+    };
+    box.append(b);
+  }
+  box.firstChild.click();
+}
+
+function open_(b) {
+  const q = encodeURIComponent(`${b.title} ${b.author}`);
+  $("b-title").textContent = b.title;
+  tag($("b-title"), b.title);
+  const en = EN_TITLES[b.title], aEn = EN_AUTHORS[b.author];
+  $("b-meta").textContent = [en, aEn ? `${aEn} (${b.author})` : b.author, STATUS[b.status], `${READERS[b.reader]}’s pile`].filter(Boolean).join(" · ");
+  $("b-en").hidden = !en;
+  if (en) { $("b-en").href = `https://bookshop.org/search?keywords=${encodeURIComponent(en + " " + aEn)}`; $("b-en").textContent = "Find the English edition"; }
+  $("b-thoughts").textContent = b.thoughts || "No thoughts written yet.";
+  $("b-get").href = b.link || (isJa(b.title) ? `https://www.amazon.co.jp/s?k=${q}` : `https://bookshop.org/search?keywords=${q}`);
+  $("b-get").textContent = "Get the book";
+  $("b-library").href = `https://search.worldcat.org/search?q=${q}`;
+  $("book").showModal();
+}
+$("close").onclick = () => $("book").close();
+$("book").onclick = e => { if (e.target === $("book")) $("book").close(); };
+
+function list(reader) {
+  const books = BOOKS.filter(b => reader === "all" || b.reader === reader);
+  $("list").replaceChildren(...books.map(b => {
+    const row = el("button", "row"), title = el("span");
+    row.onclick = () => open_(b);
+    const label = EN_TITLES[b.title] || b.title, who = EN_AUTHORS[b.author] || b.author;
+    title.append(tag(el("em", "", label), label), ", ", tag(el("span", "", who), who));
+    row.append(el("span", "", STATUS[b.status]), title, el("span", "", READERS[b.reader]));
+    return row;
+  }));
+  $("none").hidden = books.length > 0;
+}
+
+toggles($("filters"), [["all", "All"], ...Object.entries(READERS)], list);
+
+for (const [key, name] of Object.entries(READERS)) {
+  const col = el("div"), pile = el("div", "pile");
+  const books = BOOKS.filter(b => b.reader === key);
+  let prevW = null, prevLabel = "";
+  books.forEach((b, i) => {
+    const label = EN_TITLES[b.title] || b.title;
+    const spine = tag(el("button", "spine", label), label);
+    const [bg, fg] = PALETTE[(i + (key === "mom" ? 11 : 0)) % PALETTE.length];
+    spine.style.background = bg; spine.style.color = fg; spine.style.borderColor = bg;
+    spine.onclick = () => open_(b);
+    const len = [...label].reduce((n, c) => n + (isJa(c) ? 2 : 1), 0);
+    const isTaro = l => /^Taro’s Story/.test(l);
+    const nextTaro = books[i + 1] && isTaro(EN_TITLES[books[i + 1].title] || books[i + 1].title);
+    const cap = nextTaro ? 84 : 100;   // leave room so the Taro pair can be full width
+    let w = Math.max(48, Math.min(cap, 42 + len * 2.6 + [-3, 2, 0, -2, 3][i % 5]));
+    if (isTaro(label)) {
+      w = 100;   // both Taro volumes: same width, wide enough for one line
+      spine.style.whiteSpace = "nowrap";
+      spine.style.fontSize = "min(1.05rem, calc((100cqw - 28px) / 15.5))";
+    } else if (prevW !== null && Math.abs(w - prevW) < 16) {
+      // neighbors must differ clearly in width: push away, or flip if it hits an edge
+      const up = w >= prevW;
+      let t = up ? prevW + 16 : prevW - 16;
+      if (t > cap || t < 48) t = up ? prevW - 16 : prevW + 16;
+      w = Math.max(48, Math.min(cap, t));
+    }
+    prevW = w; prevLabel = label;
+    spine.style.width = w + "%";
+    pile.append(spine);
+  });
+  if (!books.length) pile.append(el("p", "empty", "Waiting for the first book."));
+  col.append(pile, el("p", "who", name));
+  $("piles").append(col);
+}
+
+$("suggest").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing) return;
+  const title = $("s-title").value.trim(), author = $("s-author").value.trim();
+  if (!title) return;
+  location.href = `mailto:kylee.hamamoto@yale.edu?subject=${encodeURIComponent("Book suggestion: " + title)}&body=${encodeURIComponent(`Title: ${title}\nAuthor: ${author}`)}`;
+});
+</script>
+</body>
+</html>
